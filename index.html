@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Focus Flight — A Study Flight Timer</title>
+<link rel="stylesheet" href="./style.css">
+<script src="./flight.js" defer></script>
+<script src="./cabin.js" defer></script>
+<script src="./script.js" defer></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="#main"><span aria-hidden="true">✈</span> Focus Flight</a>
+  <nav aria-label="Main"><a href="#timer-panel">Timer</a><a href="#flight-panel">Flight</a><a href="#study-cards">Study cards</a></nav>
+</header>
+<main id="main">
+  <h1>Focus Flight</h1>
+  <div class="dashboard">
+    <div class="dashboard-column">
+    <section class="card flight" id="flight-panel" aria-labelledby="flight-title">
+      <div class="heading"><h2 id="flight-title">Your flight</h2><span id="flight-status" class="badge" role="status">At the gate</span></div>
+      <form id="route-form">
+        <div class="route-fields">
+          <label>Departure<select id="origin"></select></label>
+          <label>Arrival<select id="route"></select></label>
+        </div>
+        <div id="custom-fields" class="route-fields" hidden>
+          <label id="origin-name-field" hidden>Custom departure<input id="origin-name" maxlength="40" placeholder="City or airport"></label>
+          <label id="destination-name-field" hidden>Custom arrival<input id="destination" maxlength="40" placeholder="City or airport"></label>
+        </div>
+        <label for="duration">Flight duration in minutes</label>
+        <input id="duration" type="number" min="1" max="1440" inputmode="numeric" required>
+        <p id="route-help" class="muted"></p>
+        <button type="submit">Board flight</button>
+      </form>
+      <div id="flight-info" hidden>
+        <div class="cabin-view" id="cabin-view" aria-label="Passenger cabin">
+          <div class="cabin-interior">
+            <div class="ceiling" aria-hidden="true"></div>
+            <div class="window window-left" aria-hidden="true"></div>
+            <div class="window window-right" aria-hidden="true"></div>
+            <div class="seat-shell">
+              <div class="seatback">
+                <div class="monitor-header"><span id="airports"></span><span id="cabin-clock"></span></div>
+                <div id="flight-map"><canvas id="globe" width="600" height="395" role="img" aria-label="Globe showing the simulated flight path"></canvas><div class="map-ends"><span id="map-from"></span><span id="map-to"></span></div></div>
+                <div class="metrics"><div><span>Focus logged</span><b id="logged">0m</b></div><div><span>To destination</span><b id="remaining">0m</b></div><div><span>Seat</span><b id="seat">Economy</b></div></div>
+                <label for="fuel" id="fuel-label">Fuel earned · 0m</label><progress id="fuel" max="100" value="0"></progress>
+                <div id="screen-alert" class="screen-alert" role="status" hidden></div>
+              </div>
+              <div class="seat-pocket" aria-hidden="true"></div>
+            </div>
+            <div class="tray" id="tray" hidden>
+              <div class="meal-art" id="meal-art" aria-hidden="true"></div>
+              <div class="meal-copy" role="status"><strong id="meal-name"></strong><span id="meal-description"></span></div>
+              <button id="clear-tray" class="secondary" type="button">Clear tray</button>
+            </div>
+          </div>
+          <div class="crash-message" id="crash-message" role="status" hidden><div><strong>Your flight has crashed</strong><p>Your study time is still logged. You can start a new flight when you’re ready.</p><button id="crash-continue" class="secondary" type="button">View flight summary</button></div></div>
+          <div class="arrival-message" id="arrival-message" hidden>
+            <div class="arrival-card">
+              <p class="arrival-label">Flight complete</p>
+              <h3 id="arrival-title" role="status"></h3>
+              <p id="arrival-copy"></p>
+              <button id="arrival-continue" class="secondary" type="button">View flight summary</button>
+            </div>
+          </div>
+          <button id="cancel-flight" class="secondary cabin-cancel" type="button">Cancel flight</button>
+          <button id="expand-cabin" class="secondary cabin-expand" type="button" aria-pressed="false">Expand cabin</button>
+        </div>
+        <p id="flight-message" class="muted"></p><details><summary>Flight rules</summary><p class="muted">The plane stops whenever you stop studying. After 60 minutes away it hits turbulence. After 120 minutes away the flight crashes. The idle clock starts when you pause.</p></details>
+        <button id="change-route" class="secondary" type="button" hidden></button>
+      </div>
+    </section>
+    <section class="card cabin" aria-labelledby="cabin-title">
+      <div class="heading"><h2 id="cabin-title">Cabin service</h2><span id="reward-count" class="badge" role="status">0 unlocked</span></div>
+      <p class="muted">Earn meals and upgrades by keeping a focus streak. Pausing starts a new streak when you resume.</p>
+      <p class="next-meal"><span>Next service</span><strong id="next-meal"></strong></p>
+      <details><summary>Cabin rewards</summary><ul class="reward-list" id="rewards"></ul></details>
+    </section>
+    </div>
+    <div class="dashboard-column">
+    <section class="card timer" id="timer-panel" aria-labelledby="timer-title">
+      <div class="heading"><h2 id="timer-title">Flight clock</h2><span class="badge" id="timer-mode" role="status">At the gate</span></div>
+      <div class="time-display">
+        <div class="dial" aria-hidden="true">
+          <span class="clock-number top">12</span><span class="clock-number right">3</span><span class="clock-number bottom">6</span><span class="clock-number left">9</span>
+          <div id="hour-hand" class="hand hour-hand"></div><div id="clock-hand" class="hand"></div><div class="pin"></div>
+        </div>
+        <div class="digital"><div id="time" role="timer" aria-label="Elapsed flight time">00:00</div><span class="muted">Flight time</span><span id="timer-unit">Remaining · —</span></div>
+      </div>
+      <p id="timer-note" class="muted">Board a flight to start studying.</p>
+      <div class="actions"><button id="start" disabled>Start focus</button><button id="pause" class="secondary" hidden>Pause</button></div>
+      <details><summary>Focus audio</summary><ul><li><a href="https://www.youtube.com/results?search_query=rain+sounds+for+studying" target="_blank" rel="noopener noreferrer">Rain sounds</a></li><li><a href="https://www.youtube.com/results?search_query=instrumental+lofi+study+no+vocals" target="_blank" rel="noopener noreferrer">Instrumental lo-fi</a></li></ul></details>
+    </section>
+    <section class="card study" id="study-cards" aria-labelledby="cards-title">
+      <h2 id="cards-title">What’s getting in the way?</h2>
+      <p class="muted">Flip a card for one small thing to try.</p>
+      <div id="cards" class="study-cards"></div>
+    </section>
+    <section class="card" id="flight-log" aria-labelledby="log-title">
+      <div class="heading"><h2 id="log-title">Flight log</h2><span class="badge" id="mile-balance" role="status">0 miles</span></div>
+      <p class="muted">Earn up to 25% of route distance on arrival. Shortened flights earn proportionally less. Custom routes without coordinates earn no miles.</p>
+      <details id="recent-arrivals">
+        <summary>Recent arrivals</summary>
+        <p id="empty-log" class="muted">Your completed flights will appear here.</p>
+        <ul id="recent-flights" class="reward-list recent-flights" tabindex="0" aria-label="Completed flights, newest first"></ul>
+      </details>
+      <h3>Upgrade this flight</h3>
+      <p id="upgrade-note" class="muted" role="status">Board a flight to redeem miles.</p>
+      <div class="upgrade-options" id="upgrade-options"></div>
+    </section>
+    </div>
+  </div>
+  <footer>Flight durations are approximate · <a href="https://www.flightconnections.com/flights-from-icn-to-hnd">Tokyo reference</a> · <a href="https://www.flightsfrom.com/ICN/destinations">Other routes</a></footer>
+</main>
+</body>
+</html>
