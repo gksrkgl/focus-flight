@@ -33,4 +33,4 @@ Open `index.html` from the extracted folder, or run `python3 -m http.server 8000
 
 ## Deployment
 
-Vercel deployment URL: pending deployment.
+Vercel deployment URL: https://focus-flight-livid.vercel.app
